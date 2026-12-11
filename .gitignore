@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Dataset and recordings
+dataset/raw/*
+dataset/recordings/*
+dataset/processed/*
+!dataset/raw/.gitkeep
+!dataset/recordings/.gitkeep
+!dataset/processed/.gitkeep
+
+# Model checkpoints
+models/checkpoints/
+
+# Outputs
+outputs/
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
