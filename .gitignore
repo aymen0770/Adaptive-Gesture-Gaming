@@ -3,19 +3,18 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
 
-# Dataset and recordings
+# Datasets and recordings
+data/raw/
+data/processed/
 dataset/raw/*
 dataset/recordings/*
 dataset/processed/*
-!dataset/raw/.gitkeep
-!dataset/recordings/.gitkeep
-!dataset/processed/.gitkeep
+!dataset/**/.gitkeep
 
-# Model checkpoints
+# Model checkpoints and outputs
 models/checkpoints/
-
-# Outputs
 outputs/
 
 # Temporary files
@@ -25,6 +24,3 @@ Thumbs.db
 
 # Secrets
 .env
-# Current project dataset
-data/raw/
-data/processed/

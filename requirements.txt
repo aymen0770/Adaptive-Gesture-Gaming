@@ -1,5 +1,5 @@
 opencv-python
 mediapipe
 numpy
-pandas
-matplotlib
+pillow
+pytest
