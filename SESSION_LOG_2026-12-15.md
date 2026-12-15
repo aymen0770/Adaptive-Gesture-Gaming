@@ -1,6 +1,6 @@
 # Data Management Phase — Completion Record
 
-**Date:** 2026-12-12
+**Date:** 2026-12-15
 
 ## GUI Phase
 
@@ -18,8 +18,25 @@ Implemented:
 - Camera initialization and tracking error handling.
 - Safe scheduled-update cancellation and webcam/MediaPipe cleanup on window close.
 - Application entry point for launching the interface.
+- Dark capture-studio themed Tkinter layout.
+- Countdown and active recording states.
+- Complete and partial sequence capture progress.
+- Stop and cancel recording controls.
+- Snapshot of the selected gesture at recording start.
+- Explicit save step using `DataManager`.
+- Retryable save handling and saved sequence feedback.
+- Recording-state overlays in the live video preview.
+- Selected-hand and feature-dimension tracking updates.
 
-The GUI reuses the existing tracker and collector architecture; dataset recording controls are not yet implemented.
+The GUI now reuses the existing tracker, collector, recorder, and data manager architecture for the complete capture workflow.
+
+### GUI Recording Integration
+- `Recorder.start()` starts countdown and recording state.
+- `Recorder.update()` feeds live hand features and timestamps.
+- `Recorder.stop()` preserves partial sequences.
+- `Recorder.cancel()` discards countdown or active recording buffers.
+- Completed samples receive the gesture name and numerical label captured at start.
+- `DataManager.save_sequence()` writes NPZ and JSON dataset files only after explicit user confirmation.
 
 ## Completed Components
 
@@ -78,12 +95,11 @@ HandTracker → HandCollector → Tkinter GUI → Recorder → DataManager → N
 
 ### 6. Next Phase
 
-Add recording controls and sequence collection workflows to the Tkinter GUI:
-- Participant and session identifiers.
-- Countdown and recording controls.
-- Repetition and sequence progress.
-- Integration with `Recorder` and `DataManager`.
-- Neutral/no-gesture recording support.
-- Validation of the complete GUI recording pipeline.
+Complete GUI-to-dataset workflow validation and add remaining collection workflow features:
+- Add participant and session identifiers.
+- Add repetition and sequence progress tracking.
+- Add neutral/no-gesture recording support.
+- Add automated GUI integration tests.
+- Validate the complete live recording and save pipeline on target hardware.
 
 Unity and Deep Learning Training have not started.
