@@ -25,3 +25,6 @@ Thumbs.db
 
 # Secrets
 .env
+# Current project dataset
+data/raw/
+data/processed/
