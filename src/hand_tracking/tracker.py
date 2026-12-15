@@ -1,11 +1,9 @@
-"""Hand Tracker: reusable webcam + MediaPipe Hand Landmarker component.
+"""Hand Tracker: reusable webcam + MediaPipe Hand Landmarker component
 
 Usage:
     with HandTracker() as tracker:
         data = tracker.get_frame()
 
-Standalone preview:
-    python -m src.hand_tracking.tracker
 """
 
 import time
@@ -15,8 +13,9 @@ import cv2
 import mediapipe as mp
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-MODEL_PATH = ROOT_DIR / "models" / "mediapipe" / "hand_landmarker.task"
+MODEL_PATH = ROOT_DIR / "models" / "mediapipe" / "hand_landmarker.task" # l path ta3 l model li ghadi ykhdm bih l tracker
 
+# quality hd 1280x720
 CAMERA_ID = 0
 FRAME_WIDTH = 1280
 FRAME_HEIGHT = 720
@@ -27,7 +26,7 @@ HandLandmarker = mp.tasks.vision.HandLandmarker
 HandLandmarkerOptions = mp.tasks.vision.HandLandmarkerOptions
 RunningMode = mp.tasks.vision.RunningMode
 
-HAND_CONNECTIONS = [
+HAND_CONNECTIONS = [ # les points li kaynin f l yed wl connections ta3hom
     (0, 1), (1, 2), (2, 3), (3, 4),          # Thumb
     (0, 5), (5, 6), (6, 7), (7, 8),          # Index
     (5, 9), (9, 10), (10, 11), (11, 12),     # Middle
@@ -41,7 +40,7 @@ HAND_CONNECTIONS = [
 # Helpers
 # ==========================================
 
-def draw_hand(frame, landmarks):
+def draw_hand(frame, landmarks): # t7awal l i7dathiyat ta3 mediapipe ml (1,0) ll pixle w trsm les landmarks
     """Draw the 21 landmarks and their connections on a BGR frame."""
     height, width, _ = frame.shape
     points = [(int(lm.x * width), int(lm.y * height)) for lm in landmarks]
@@ -55,12 +54,12 @@ def draw_hand(frame, landmarks):
     cv2.circle(frame, points[0], 8, (255, 0, 0), -1)  # wrist
 
 
-def extract_landmarks(landmarks):
+def extract_landmarks(landmarks): # trj3 list ta3 [x,y,z, x,y,z, ...] l 21 points (63 values)
     """Return [x, y, z] for each of the 21 landmarks (63 values)."""
     return [v for lm in landmarks for v in (lm.x, lm.y, lm.z)]
 
 
-def extract_hand_features(image_landmarks, world_landmarks):
+def extract_hand_features(image_landmarks, world_landmarks): # trj3 list ta3 126 value (63 image + 63 world)
     """63 image values followed by 63 world values (126 total)."""
     return extract_landmarks(image_landmarks) + extract_landmarks(world_landmarks)
 
@@ -70,7 +69,17 @@ def extract_hand_features(image_landmarks, world_landmarks):
 # ==========================================
 
 class HandTracker:
-    """Webcam + MediaPipe tracker.
+    """
+    Webcam + MediaPipe tracker
+
+    get_frame() trj3 None ila ma9dretch ta9ra frame men l camera sinon trj3 dictionnaire fih:
+    - frame
+    - timestamp: wa9t taswir l frame
+    - frame_id: ra9m ta3 l frame 
+    - FPS
+    - detected hands: l yedine li iktachfhom l model
+    
+    Webcam + MediaPipe tracker
 
     get_frame() returns None if the camera frame cannot be read; otherwise a
     dict with the frame, timestamp, frame id, FPS and the detected hands.
@@ -108,7 +117,7 @@ class HandTracker:
         self.fps = 0.0
         self.is_running = False
 
-    def start(self):
+    def start(self): # Yetaaked beli lmodel valide w y7el l webcam w yinitializi MediaPipe
         """Validate the model, open the webcam and initialize MediaPipe."""
         if self.is_running:
             return
@@ -153,7 +162,7 @@ class HandTracker:
         self.fps = 0.0
         self.is_running = True
 
-    def get_frame(self):
+    def get_frame(self): # Y9ra w ytraiti frame wa7da men l camera Ila ma9darch y9raha yerja3 None
         """Read and process one frame (None if the camera read fails)."""
         if not self.is_running:
             raise RuntimeError("HandTracker is not running. Call start() first.")
@@ -215,13 +224,13 @@ class HandTracker:
             "hand_count": len(hands),
         }
 
-    def draw_hands(self, frame, hands):
+    def draw_hands(self, frame, hands): # yrsm l yedine li iktachfhom l model f l frame 
         """Draw detected hands on the frame (optional preview helper)."""
         for hand in hands:
             draw_hand(frame, hand["image_landmarks"])
         return frame
 
-    def release(self):
+    def release(self): # ydir release l webcam w l MediaPipe resources
         """Release webcam and MediaPipe resources."""
         if self.landmarker is not None:
             self.landmarker.close()

@@ -1,10 +1,17 @@
-"""Hand Collector: structured hand data on top of an existing HandTracker.
+"""
+Hand Collector: Composant ykhdem fou9 HandTracker bach yjma3 les données ta3 l yed b tari9a منظمة
+- Y3awed yesta3mel nafs HandTracker bla ma y7el camera jdida wla ينشئ instance jdida ta3 MediaPipe
+- Yekhtar yed wa7da 3la 7sab handedness (yemin / ysar) wla 3la 7sab lindex
+- Ila l yed ma tdetectatch yrj3 None f les valeurs ta3ha bla ma y3amar les landmarks b des zero
+Important: Lenregistrement w la sauvegarde مسؤول عليهم recorder.py w data_manager.py machi Hand Collector
 
-- Reuses one HandTracker (no second camera / MediaPipe instance).
-- Selects one hand (by handedness or by index).
-- Missing hand => explicit None values (no zero-filled landmarks).
+Hand Collector: structured hand data on top of an existing HandTracker
 
-Recording and saving belong to recorder.py and data_manager.py.
+- Reuses one HandTracker (no second camera / MediaPipe instance)
+- Selects one hand (by handedness or by index)
+- Missing hand => explicit None values (no zero-filled landmarks)
+
+Recording and saving belong to recorder.py and data_manager.py
 """
 
 from ..hand_tracking.tracker import HandTracker
@@ -20,17 +27,22 @@ class HandCollector:
 
     def __init__(self, tracker=None, hand_index=0, handedness=None):
         """
-        Args:
-            tracker: existing HandTracker (default: HandTracker(max_hands=1)).
-            hand_index: index of the hand to select (default 0).
-            handedness: optional "Left"/"Right"; takes priority over hand_index.
+        Les parametres:
+        - tracker: ya3ni HandTracker li deja kayen w nsta3mloh (par defaut: HandTracker(max_hands=1)), bla ma ننشؤو واحد جديد
+        - hand_index: lindex ta3 lyed li habin nkhtaroha (par defaut 0 ya3ni awal yed)
+        - handedness: parametre ikhtiyari, n9edro n7adoo "Left" wela "Right". Had parametre 3ando priorite 3la hand_index ya3ni ila kan محدد howa li yetsta3mel f l ikhtiyar.
+
+        Settings:
+            tracker: existing HandTracker (default: HandTracker(max_hands=1))
+            hand_index: index of the hand to select (default 0)
+            handedness: optional "Left"/"Right"; takes priority over hand_index
         """
         if handedness is not None:
             handedness = handedness.strip().capitalize()
             if handedness not in ("Left", "Right"):
                 raise ValueError("handedness must be 'Left', 'Right', or None.")
 
-        if not isinstance(hand_index, int) or hand_index < 0:
+        if not isinstance(hand_index, int) or hand_index < 0:0
             raise ValueError("hand_index must be a non-negative integer.")
 
         self.tracker = tracker if tracker is not None else HandTracker(max_hands=1)
@@ -60,9 +72,7 @@ class HandCollector:
             if values is None or len(values) != size:
                 raise ValueError(f"Invalid {key}: expected {size} values.")
 
-    def get_frame(self):
-        """Return None on camera read failure, otherwise a dict with the frame
-        data, all detected hands and the selected hand (or None values)."""
+    def get_frame(self): # Y9ra w ytraiti frame wa7da men l camera Ila ma9darch y9raha yerja3 None
         if not self.is_running:
             raise RuntimeError("HandCollector is not running. Call start() first.")
 
@@ -95,10 +105,10 @@ class HandCollector:
             "handedness_score": field("handedness_score"),
         }
 
-    def draw_hands(self, frame, hands):
+    def draw_hands(self, frame, hands): # yrsm l yedine li iktachfhom l model f l frame
         return self.tracker.draw_hands(frame, hands)
 
-    def release(self):
+    def release(self): # ydir release l webcam w l MediaPipe resources
         try:
             self.tracker.release()
         finally:

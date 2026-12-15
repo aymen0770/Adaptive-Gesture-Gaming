@@ -1,12 +1,24 @@
-"""Data Collection GUI (Tkinter) - dark "capture studio" theme.
+"""
 
-Features
-- Live webcam preview with hand landmarks and an on-video overlay
-  (REC badge, countdown, hand status).
-- Gesture selection (chip grid) with its numerical label.
-- Recorder integration: countdown, recording, stop, cancel, progress.
-- Saving of the last sequence through DataManager.
-- Camera and GUI updates stay on Tkinter's main thread.
+Data Collection GUI:
+Interface graphique mas2oula 3la gestion ta3 data collection w recording
+__init__(): ينشئ Recorder yinitializi l etat ybni l interface w ychaghel l camera
+_build_interface(): ybni header, camera preview, tracking card, gesture card, recording card w status bar
+_configure_style(): yحدد colors, fonts, buttons w progress bar
+_start_camera(): ينشئ HandCollector w ycha3lh
+_update_camera(): tet3ayet kol 15ms, tjib frame men collector, w tmdha lel Recorder ida kant lecture ناجحة
+Ila frame raja3et None, taffichi warning w matmdhach lel Recorder (Camera Failure)
+_show_frame(): yrsam landmarks ta3 l yed w يعرض video
+_update_tracking_information(): yupdati FPS, nombre ta3 lyadin, selected hand w features size
+_start_recording(): yebda recording w y7fed gesture name/label bach maytbdelch pendant recording
+_stop_recording(): ywa9ef recording w y7fed partial sequence
+_cancel_recording(): ycancel recording w يصفر progress
+_handle_completed_sample(): yzid gesture name w label f metadata w yactive bouton Save, bla ma ysave f disque
+_save_last_sequence(): yesta3mel DataManager bach ysave sequence w ymn3 duplication ida save naj7
+_refresh_display(): ysync l interface m3a state ta3 Recorder
+_schedule(): yprogrammi next camera update
+_on_close(): ycancel recording, ywa9ef updates, yliberi camera w ybl3 window
+
 
 Run from the project root:
     python -m src.gui.data_collection_gui

@@ -1,4 +1,20 @@
-"""Data Manager: validate, label, save and load recorded gesture sequences.
+"""
+
+Data Manager:
+Mas2oul 3la validation saving w loading ta3 les sequences
+ينشئ dossier pour chaque gesture f data/raw/
+Yverifi types w dimensions (126 features), NaN/Inf, hand_mask, timestamps w frame_ids
+Y7ami les paths men attaques kif ../x w yrefusi les IDs invalides
+Yconverti NumPy w Path l JSON values
+Ykteb les fichiers بطريقة atomic bach mayb9ach fichier ناقص ila sra erreur
+save_sequence(): yverifi sequence w gesture, ychecki duplication w ysave les donnees f NPZ w metadata f JSON
+load_sequence(): ychargi sequence wa7da w yverifi les donnees
+load_all_sequences(): ychargi ga3 les sequences w ychecki belli kol gesture fi dossier ta3ha
+get_dataset_stats(): y7seb nombre ta3 les sequences, frames, completed/partial w nombre ta3 kol gesture
+Les fichiers NPZ yethamlo bla pickle bach ykoun loading plus securisi
+
+
+Data Manager: validate, label, save and load recorded gesture sequences.
 
 Storage format (one pair of files per sequence, inside a folder per gesture):
     sequence_<id>.npz   numerical arrays

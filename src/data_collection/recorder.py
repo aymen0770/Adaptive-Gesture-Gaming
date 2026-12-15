@@ -1,4 +1,28 @@
-"""Sequence recorder: countdown, fixed-length capture, manual stop, cancel.
+"""
+Sequence Recorder: Composant mas2oul 3la tasjil les mouvements (Sequences) w fih:
+- countdown: y3ti wa9t d attente 9bel ma yebda tasjil
+- fixed-length capture: ysejjel nombre محدد men les Frames
+- manual stop: n9edro n7ebso recording manuellement
+- cancel: n9edro nelghiw عملية tasjil
+Mouhim: La gestion ta3 la camera w MediaPipe teb9a 3la HandCollector. L Recorder ghir يستقبل les donnees ta3 kol Frame li t9rat b najah
+
+Kol mara la camera te9ra Frame b najah, Recorder يستقبل:
+- features: les donnees numeriques ta3 mouvement l yed (126 valeurs) wela None
+- hand_present: asq l yed detectee wela non 
+- timestamp_ms: wa9t li t9rat fih l Frame
+- frame_id: numero ta3 l Frame
+
+Mouhim bezaf: Ida la camera ma 9dretch te9ra Frame w collector raja3 None ma lazemech n3ayto ll update()
+
+psq hadi Camera Failure machi Missing Hand
+
+Ya3ni kayen far9:
+- Missing Hand: l camera khadama bsah ma l9atch lyed
+- Camera Failure: la camera ma 9dretch te9ra la tswira aslan
+
+------------------------------------------------------------------------------------------------------------------
+
+Sequence recorder: countdown, fixed-length capture, manual stop, cancel.
 
 Camera and MediaPipe ownership stay with HandCollector. The Recorder only
 receives one entry per successfully read camera frame:
@@ -33,7 +57,16 @@ class RecorderState(Enum):
 
 
 @dataclass
-class SequenceSample:
+class SequenceSample: # class li kayna fih les donnees ta3 sequence li tsajlat
+    """
+    features --> Matrice fiha les données ta3 les frames, ya3ni nombre ta3 les frames × 126 valeurs لكل frame
+    hand_mask --> Pour chaque frame ybayen wach lyed kant detectee wela non
+    timestamps_ms وframe_ids --> Y7afdo 3la timestamp w numero ta3 kol frame
+    start_time_ms وend_time_ms --> Wa9t li bda fih recording w wa9t li 7bs fih
+    expected_frames --> Nombre ta3 les frames li rah lazm yetsejl (30)
+    valid_frames --> Nombre ta3 les frames li kanet fihom lyed detectee
+    metadata --> Informations supplementaires 3la recording par exemple details w parametres إضافية
+    """
     sequence_id: str
     features: np.ndarray
     hand_mask: np.ndarray
@@ -67,6 +100,18 @@ class SequenceSample:
 
 
 class Recorder:
+    """
+    Sequence Recorder:
+    Ysejjel les frames ta3 l yed b countdown wela directement
+    start() tebda recording ida l recorder f IDLE
+    update() tet3ayet mara par frame ناجحة w tverifi timestamp w features (126 valeurs)
+    Ida l yed ma kantch detectee ykhezzen des zeros m3a hand_mask=False bach y7afed 3la timing ta3 sequence
+    Ki ykemel 30 frames y7bs recording w يرجع SequenceSample
+    stop() ywa9ef recording manuellement w ysejjel partial sequence
+    cancel() يلغي recording w يرجع l etat l IDLE
+    get_completed_sequences(), pop_completed() w clear_completed() ydirou gestion ta3 les sequences terminees
+    Les fonctions internes ytakalfou b debut recording w reset ta3 buffers/state w conversion des donnees vers NumPy arrays avec UUID
+"""
 
     def __init__(
         self,
